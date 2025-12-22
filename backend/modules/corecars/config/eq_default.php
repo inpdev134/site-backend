@@ -1,0 +1,28 @@
+<?php
+
+return [
+	["key" => "12v-socket", "name" => "Розетка 12V", "price" => null],
+	["key" => "abs", "name" => "Антиблокировочная система (ABS)", "price" => null],
+	["key" => "airbag-driver", "name" => "Подушка безопасности водителя", "price" => null],
+	["key" => "audiosystem", "name" => "Аудиосистема", "price" => null],
+	["key" => "audiosystem-cd", "name" => "Аудиосистема", "price" => null],
+	["key" => "audiosystem-tv", "name" => "Мультимедиа система с ЖК-экраном", "price" => null],
+	["key" => "bluetooth", "name" => "Bluetooth", "price" => null],
+	["key" => "computer", "name" => "Бортовой компьютер", "price" => null],
+	["key" => "condition", "name" => "Кондиционер", "price" => null],
+	["key" => "driver-seat-updown", "name" => "Регулировка сиденья водителя по высоте", "price" => null],
+	["key" => "drl", "name" => "Дневные ходовые огни", "price" => null],
+	["key" => "fabric-seats", "name" => "Ткань (Материал салона)", "price" => null],
+	["key" => "front-centre-armrest", "name" => "Передний центральный подлокотник", "price" => null],
+	["key" => "glonass", "name" => "ЭРА-ГЛОНАСС", "price" => null],
+	["key" => "immo", "name" => "Иммобилайзер", "price" => null],
+	["key" => "isofix", "name" => "Крепление детского кресла (задний ряд) ISOFIX", "price" => null],
+	["key" => "lock", "name" => "Центральный замок", "price" => null],
+	["key" => "mirrors-heat", "name" => "Электрообогрев боковых зеркал", "price" => null],
+	["key" => "multi-wheel", "name" => "Мультифункциональное рулевое колесо", "price" => null],
+	["key" => "paint-metallic", "name" => "Металлик", "price" => null],
+	["key" => "seat-transformation", "name" => "Складывающееся заднее сиденье", "price" => null],
+	["key" => "usb", "name" => "USB", "price" => null],
+	["key" => "wheel-configuration1", "name" => "Регулировка руля по высоте", "price" => null],
+	["key" => "wheel-configuration2", "name" => "Регулировка руля по вылету", "price" => null],
+];

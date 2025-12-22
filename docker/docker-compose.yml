@@ -1,0 +1,72 @@
+version: "3.7"
+
+services:
+  nginx:
+    image: nginx:1.24-alpine
+    ports:
+      - "${NGINX_LOCAL_PORT}:80"
+    volumes:
+      - ..:/var/www
+      - ./nginx/conf.d/default.conf:/etc/nginx/conf.d/default.conf
+      - ./nginx/logs:/var/log/nginx
+    working_dir: /var/www
+    depends_on :
+      - php
+    networks:
+      - hybridUnifiedNet
+
+  php:
+    build:
+      context: ./php
+      dockerfile: Dockerfile
+    user: 1000:82
+    volumes:
+      - ..:/var/www
+      - ./php/id_rsa:/home/phpuser/.ssh/id_rsa
+      - ./php/known_hosts:/home/phpuser/.ssh/known_hosts
+      - ./php/composer_keys:/home/phpuser/.config/composer
+    environment:
+      COMPOSER_MEMORY_LIMIT: 2G
+      XDEBUG_CONFIG: client_host=${XDEBUG_REMOTE_HOST} client_port=${XDEBUG_STORM_PORT}
+      PHP_IDE_CONFIG: serverName=${XDEBUG_STORM_SERVER_NAME}
+      XDG_CACHE_HOME: /tmp/.psalm-cache
+    secrets:
+      - host_ssh_key
+    networks:
+      - hybridUnifiedNet
+
+  mysql:
+    image: mysql:8.0.37
+    command: --default-authentication-plugin=mysql_native_password --innodb_buffer_pool_size=1024M --innodb_read_io_threads=4 --innodb_flush_log_at_trx_commit=2 --innodb_flush_method=O_DIRECT
+    ports:
+      - "${DB_LOCAL_PORT}:3306"
+    restart: unless-stopped
+    tty: true
+    environment:
+      - MYSQL_ROOT_PASSWORD=${DB_ROOTPASS}
+      - MYSQL_DATABASE=${DB_NAME}
+      - MYSQL_USER=${DB_USER}
+      - MYSQL_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - dbdata:/var/lib/mysql
+      - ./mysql:/var/tmp
+    networks:
+      - hybridUnifiedNet
+
+volumes:
+  dbdata:
+
+secrets:
+  host_ssh_key:
+    file: ~/.ssh/id_rsa
+  pub_ssh_key:
+    file: ~/.ssh/id_rsa.pub
+
+networks:
+  hybridUnifiedNet:
+    driver: bridge
+    name: hybrid_unified_network
+    ipam:
+      driver: default
+      config:
+        - subnet: ${SUBNET_IP}/${SUBNET_MASK}

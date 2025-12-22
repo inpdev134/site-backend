@@ -1,0 +1,29 @@
+#!/usr/bin/env php
+<?php
+
+use App\Application;
+use Symfony\Component\Console\Input\ArgvInput;
+
+define('LARAVEL_START', microtime(true));
+
+if (!defined("SITE_BASE_PATH")) {
+    define("SITE_BASE_PATH", realpath( __DIR__));
+}
+
+if (!defined("BACKEND_BASE_PATH")) {
+	define('BACKEND_BASE_PATH', realpath(SITE_BASE_PATH . DIRECTORY_SEPARATOR . 'backend'));
+}
+
+// Register the Composer autoloader...
+require BACKEND_BASE_PATH.'/vendor/autoload.php';
+
+// Bootstrap Laravel and handle the command...
+/** @var Application $status */
+$status = (require_once BACKEND_BASE_PATH.'/bootstrap/app.php')
+	        ->handleCommand(new ArgvInput());
+
+//$t2 = app()->bootstrapPath();
+//$t1 = base_path();
+//$t = app_path();
+
+exit($status);
