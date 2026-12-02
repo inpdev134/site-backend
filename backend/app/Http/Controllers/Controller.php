@@ -49,7 +49,7 @@ class Controller extends BaseController
 		return $this;
 	}
 	
-	public function setDetailed(bool $detailed = true)
+	public function setDetailed(bool $detailed = true): void
 	{
 		$this->detailed = $detailed;
 	}

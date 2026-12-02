@@ -27,8 +27,9 @@ class AFeeds extends AbstractResource
 		try {
 			$this->getAutoInfo();
 		} catch (Exception|GuzzleException $e) {
+			// Событие уведомляет мониторинг, исключение сохраняет ненулевой код выхода команды.
 			ParseFeedEvent::dispatch('error', $e);
-			die();
+			throw $e;
 		}
 		return $this;
 	}
@@ -40,7 +41,6 @@ class AFeeds extends AbstractResource
 	private function getAutoInfo(): void
 	{
 		$url = $this->getFeedUrl();
-		dump($url);
 		$parser     = $this->parserFactory::setParser($this->getParserClass(), $url, $this->forcedUpdate);
 		$this->data = $parser
 			->setMapper($this->mapAutoInfoValues())

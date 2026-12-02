@@ -64,9 +64,9 @@ class InitController extends Controller
 
 		return response()->json($result);
 	}
-	public function getCounters()
+	public function getCounters(): JsonResponse
 	{
-		// TODO брать данные из реестра
+		// Значения пока захардкожены: реестр счётчиков ещё не подключён.
 		return response()->json([
 			'metrika_id'        => 0,
 			'metrika_target'    => 'all',

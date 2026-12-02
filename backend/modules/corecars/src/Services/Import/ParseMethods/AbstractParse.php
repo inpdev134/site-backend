@@ -46,7 +46,7 @@ abstract class AbstractParse implements ParseMethodInterface
 	 * @throws GuzzleException
 	 * @throws Exception
 	 */
-	public function getContent(string $source = null, bool $repeated = false): string
+	public function getContent(?string $source = null, bool $repeated = false): string
 	{
 		$source = ($source) ?? $this->source;
 		if (empty(self::$rawContent[$source])) {

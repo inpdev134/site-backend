@@ -9,19 +9,31 @@ use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Log;
 
 class ImportController extends Controller
 {
-	
+	/**
+	 * Проверяет общий секрет служебных API (IMPORT_SECRET).
+	 *
+	 * Пустое значение в конфиге всегда означает отказ в доступе: так окружение
+	 * без настроенного секрета не открывает служебные роуты случайным запросам.
+	 */
+	public static function checkSecret(Request $request): void
+	{
+		$expected = config('services.import.secret');
+
+		if (!is_string($expected) || $expected === '' ||
+			!hash_equals($expected, (string) $request->input('secret'))) {
+			abort(403);
+		}
+	}
+
 	/**
 	 * @throws Exception
 	 */
 	public function index(Request $request): JsonResponse
 	{
-		if ($request->post('secret') !== env('IMPORT_SECRET')) {
-			abort(403);
-		}
+		self::checkSecret($request);
 		
 		$mode = $request->post('mode', default: 'update');
 		
@@ -45,20 +57,9 @@ class ImportController extends Controller
 	
 	public function advFeed(Request $request): JsonResponse
 	{
-		if ($request->input('secret') !== env('IMPORT_SECRET')) {
-			abort(403);
-		}
+		self::checkSecret($request);
 
 		try {
-//			if (in_array(config('info.domain'), [
-//				'vaz-21.ru',
-//				'auto-poligon.ru',
-//				'nc-motors-credit.ru',
-//				'ac-dacar.ru',
-//			])) {
-
-//			}
-			
 			(new AdvertFeedService())->generateFeed(
 				new AdvertFeed(
 					$request->getHost(),
@@ -89,9 +90,7 @@ class ImportController extends Controller
 	
 	public function clearCache(Request $request): JsonResponse
 	{
-		if ($request->input('secret') !== env('IMPORT_SECRET')) {
-			abort(403);
-		}
+		self::checkSecret($request);
 		
 		try {
 			Artisan::call('optimize:clear');

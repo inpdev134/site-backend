@@ -86,7 +86,7 @@ class CarsController extends Controller
 	 * @throws FilterNotFound
 	 * @throws Exception
 	 */
-	public function modelVersionForVirtual(string $modelVersionKey)
+	public function modelVersionForVirtual(string $modelVersionKey): JsonResponse
 	{
 		$this->filterHandler = new FilterHandler(new CarFilters());
 		
@@ -110,7 +110,7 @@ class CarsController extends Controller
 	/**
 	 * @throws Exception
 	 */
-	public function relatedCars(string $relatedCarType, string $carId)
+	public function relatedCars(string $relatedCarType, string $carId): JsonResponse
 	{
 		$skip   = $this->request->has('skip') ? (int)$this->request->get('skip') : 0;
 		$limit  = $this->request->has('limit') ? (int)$this->request->get('limit') : 8;
@@ -127,11 +127,9 @@ class CarsController extends Controller
 		]));
 	}
 	
-	public function getCarIdFromFrontendLink(Request $request)
+	public function getCarIdFromFrontendLink(Request $request): JsonResponse
 	{
-		if ($request->post('secret') !== env('IMPORT_SECRET')) {
-			abort(403);
-		}
+		ImportController::checkSecret($request);
 		$url      = $request->post('url');
 		$url      = parse_url($url, PHP_URL_PATH);
 		$mask     = Meta::getMaskFromUrl($url);

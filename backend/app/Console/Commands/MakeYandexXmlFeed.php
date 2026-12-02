@@ -78,8 +78,9 @@ class MakeYandexXmlFeed extends Command
 						$uuid, 0x5
 					);
 					$crypt = SmartStorageClient::query($domain, CommandsEnum::SIZE_NORMAL->value, $objectId)->url();
+					$cdnUrl = rtrim((string) config('services.smartstorage.cdn_url', 'https://scdn.adsys.me'), '/');
 					
-					$images['image'][] = "https://scdn.adsys.me/$domain/$crypt.$extension";
+					$images['image'][] = "$cdnUrl/$domain/$crypt.$extension";
 				}
 			}
 			

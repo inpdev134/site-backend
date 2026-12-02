@@ -188,9 +188,9 @@ class AdvertFeedService
 			$feedData['registry_year'] = $car->year;
 		}
 		
+		// Специальные правила скидок только для домена vaz-21.ru: максимальная скидка 39%,
+		// остаток делится на три канала (кредит, страховка, трейд-ин).
 		if (config('info.domain') === 'vaz-21.ru') {
-//			$feedData['price'] = $car->base_price;
-			
 			if (ceil($car->price * 100 / $car->base_price) > 39) {
 				$feedData['max_discount'] = ceil($car->base_price * 0.39);
 				$feedData['oldprice']     = $feedData['price'] + $feedData['max_discount'];
@@ -202,8 +202,6 @@ class AdvertFeedService
 			$feedData['credit_discount']    = ceil($feedData['max_discount'] / 3);
 			$feedData['insurance_discount'] = ceil($feedData['max_discount'] / 3);
 			$feedData['tradein_discount']   = ceil($feedData['max_discount'] / 3);
-
-//			unset($feedData['oldprice']);
 		}
 		
 		return $feedData;

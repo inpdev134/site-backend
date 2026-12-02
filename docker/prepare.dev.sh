@@ -18,9 +18,9 @@ then
     echoError  "Docker not found!"
 fi
 
-if ! command -v docker-compose > /dev/null
+if ! docker compose version > /dev/null 2>&1
 then
-    echoError "Docker-compose not found!"
+    echoError "Docker Compose not found!"
 fi
 
 if [ -f "../.env" ]; then
@@ -32,19 +32,16 @@ fi
 cp ./php/dev.env.example ../.env
 
 echoInfo "Restart containers."
-docker-compose down --remove-orphans --volumes && \
-docker-compose up --build -d && \
+docker compose down --remove-orphans --volumes && \
+docker compose up --build -d && \
 
 echoInfo "Waiting for database..." && \
-docker exec $MYSQL timeout 22 bash -c 'until printf "" >>/dev/tcp/localhost/3306; do sleep 1; done' && \
+docker compose exec -T $MYSQL timeout 22 bash -c 'until printf "" >>/dev/tcp/localhost/3306; do sleep 1; done' && \
 
 echoInfo "Install dependences."
-docker exec $APPLICATION sh -c 'composer install --no-progress --no-interaction --no-scripts --optimize-autoloader --prefer-dist'
-
-# echoInfo "Install node dependences."
-# docker exec $NODE sh -c 'npm install'
+docker compose exec -T $APPLICATION sh -c 'composer install --no-progress --no-interaction --no-scripts --optimize-autoloader --prefer-dist'
 
 echoInfo "Run migrations."
-docker exec $APPLICATION sh -c 'php artisan migrate --seed'
+docker compose exec -T $APPLICATION sh -c 'php artisan migrate --seed'
 
 tput sgr0

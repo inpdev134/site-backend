@@ -19,9 +19,9 @@ class ServiceProvider extends BaseServiceProvider
 			$crmProviderClass = $crmProvider?->providerClass();
 			
 			if (is_null($crmProviderClass)) {
-				new AcrmV1($request);
+				$crmProviderClass = AcrmV1::class;
 			}
-			
+
 			return new $crmProviderClass($request);
 		});
 	}

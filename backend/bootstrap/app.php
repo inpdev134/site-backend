@@ -30,11 +30,23 @@ $app = Application::configure(basePath: SITE_BASE_PATH)
                   ->withExceptions(function (Exceptions $exceptions) {
 					  $exceptions->render(function (Throwable $e, Request $request) {
 						  $status = ($e instanceof NotFoundHttpException) ? 404 : 500;
-						  return response()->json([
-							  'message' => $e->getMessage(),
-							  'file'	  => $e->getFile(),
-							  'line'	  => $e->getLine(),
-						  ], $status);
+
+						  if ($status >= 500) {
+							  report($e);
+						  }
+
+						  $payload = [
+							  'message' => ($status === 404 || config('app.debug'))
+								  ? $e->getMessage()
+								  : 'Server Error',
+						  ];
+
+						  if (config('app.debug')) {
+							  $payload['file'] = $e->getFile();
+							  $payload['line'] = $e->getLine();
+						  }
+
+						  return response()->json($payload, $status);
 					  });
                   })
                   ->create();

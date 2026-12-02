@@ -192,25 +192,12 @@ class FilterController extends Controller
 		$filterData = array_filter($filterData, fn ($item) => !in_array($item['name'], ['fresh', 'not_fresh', 'hot_offer']));
 		$pseudoType = $data['car_type'];
 		
-		$checkCache = array_filter($filterData, fn ($item) => $item['name'] === 'brand');
-		
-		
-//		if (empty($checkCache)) {
-//			$result = Cache::rememberForever(
-//				'list-for-filter-' . (string)$request->get('car_type'),
-//				fn() => $service->getListDataForFilters($this->filterHandler, $pseudoType)
-//			);
-//		} else {
-			
-			$cacheKey = md5(json_encode($filterData));
-			
-			$result = Cache::rememberForever(
-				$cacheKey,
-				fn() => $service->getListDataForFilters($this->filterHandler, $pseudoType)
-			);
+		$cacheKey = md5(json_encode($filterData));
 
-//			$result = $service->getListDataForFilters($this->filterHandler, $pseudoType);
-//		}
+		$result = Cache::rememberForever(
+			$cacheKey,
+			fn() => $service->getListDataForFilters($this->filterHandler, $pseudoType)
+		);
 		
 		$output               = [];
 		$output['data']       = $result;
@@ -266,8 +253,9 @@ class FilterController extends Controller
 				}
 				
 				$crypt	= SmartStorageClient::query($domain, $commands, $objectId)->url();
+				$cdnUrl = rtrim((string) config('services.smartstorage.cdn_url', 'https://scdn.adsys.me'), '/');
 				
-				$item['logo_path'] = "https://scdn.adsys.me/$domain/$crypt.png";
+				$item['logo_path'] = "$cdnUrl/$domain/$crypt.png";
 				
 				return $item;
 			}, $dataArray);

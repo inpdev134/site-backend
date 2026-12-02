@@ -24,7 +24,7 @@ class CheckFeedUrls extends Command
 	/**
 	 * Execute the console command.
 	 */
-	public function handle()
+	public function handle(): int
 	{
 		$feedContentRaw = file_get_contents(public_path('/feeds/' . $this->option('filename')));
 		$xml            = XmlParser::extract($feedContentRaw)->getContent();
@@ -53,7 +53,7 @@ class CheckFeedUrls extends Command
 				$this->error("$url $httpCode");
 			}
 		}
-		
-		$t = 0;
+
+		return 0;
 	}
 }

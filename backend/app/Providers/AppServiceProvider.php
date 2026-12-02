@@ -2,15 +2,12 @@
 
 namespace App\Providers;
 
-use App\Filters\CarFilters;
-use Advensys\Filters\FilterHandler;
-use App\Filters\VirtualFilters;
+use App\Filters\CarTypeFilterResolver;
 use App\Http\Controllers\Controller;
 use App\Response\MetaHelper;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
-use Mockery\Exception;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -27,39 +24,12 @@ class AppServiceProvider extends ServiceProvider
 			}
 			
 			$route         = Route::current();
-			$carPseudoType = $route->parameter('car_type') ?? Request::get('car_type');
-			
-			if (is_null($carPseudoType)) {
-				$controller->setFilterHandler(new FilterHandler(new CarFilters()));
-				return;
-			}
-			
-			if (str_contains($carPseudoType, '-cars')) {
-				$carPseudoType = str_replace('-cars', '', $carPseudoType);
-			}
-			
-			// TODO Времянка для теста
-			$carPseudoType = ($carPseudoType === 'fresh') ? 'hot_offer' : $carPseudoType;
-			
-			$filter = ($carPseudoType === 'new' && $route->getName() !== 'car.car_page') ? new VirtualFilters(
-			) : new CarFilters();
-			
-			// TODO в конфиг.
-			$configSiteMode = 'hybrid';
-			$filterHandler  = new FilterHandler($filter);
-			
-			if ($configSiteMode === 'hybrid') {
-				match ($carPseudoType) {
-					'fresh'     => $filterHandler->setFilter('fresh'),
-					'used'      => $filterHandler->setFilter('not_virtual'),
-					'new'       => $filterHandler->setFilter('virtual'),
-					'hot_offer' => $filterHandler->setFilter('hot_offer'),
-					'all'       => $filterHandler,
-					default     => throw new Exception('Неверный псевдотип'),
-				};
-			}
-			
-			$controller->setFilterHandler($filterHandler);
+			$carPseudoType = $route?->parameter('car_type') ?? Request::get('car_type');
+
+			$controller->setFilterHandler((new CarTypeFilterResolver())->resolve(
+				is_string($carPseudoType) ? $carPseudoType : null,
+				$route?->getName()
+			));
 			
 			if ((bool)Request::get('detailed', false)) {
 				$controller->setDetailed();

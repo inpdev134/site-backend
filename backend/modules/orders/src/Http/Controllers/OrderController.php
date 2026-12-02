@@ -81,7 +81,8 @@ class OrderController extends BaseController
 			
 			$data     = Utils::convertArrayKeys($data, 'Str::snake');
 			
-			unset($data['captha'], $data['isсaptcha']);
+			// Фронт присылает оба варианта написания ключа: латиницей и с кириллической «с».
+			unset($data['captha'], $data['iscaptcha'], $data['isсaptcha']);
 			
 			$formData = $this->orderService->saveFormData(
 				new $formDataDtoClass($data),

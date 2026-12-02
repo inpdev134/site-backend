@@ -42,7 +42,7 @@ class ReviewsController extends Controller
 	/**
 	 * @throws Exception
 	 */
-	public function reviewsByCarId(string $carId)
+	public function reviewsByCarId(string $carId): JsonResponse
 	{
 		$skip   = (int)$this->request->get('skip', 0);
 		$limit  = (int)$this->request->get('limit', 8);

@@ -9,6 +9,13 @@ use GuzzleHttp\Client;
 use Illuminate\Support\Facades\Cache;
 use stdClass;
 
+/**
+ * Загружает конфигурацию конкретного сайта из внешнего менеджера и подставляет её в config().
+ *
+ * Конфигурация кэшируется бесконечно по домену из APP_URL; сброс кэша выполняется
+ * командой `php artisan optimize:clear`. Без доступного менеджера сайт работает
+ * неполноценно: не заданы CRM, URL фида, города, телефон и мета-теги.
+ */
 class Config
 {
 	private \stdClass $result;
@@ -22,10 +29,10 @@ class Config
 			
 			$httpClient    = new Client();
 			$currentDomain = parse_url(config('app.url'), PHP_URL_HOST);
-			$res           = $httpClient->post('https://manager.cars.adsys.me/api/get-config', [
+			$res           = $httpClient->post(rtrim((string) config('services.manager.url'), '/') . '/api/get-config', [
 				'form_params' => [
 					'config_type' => ['backend_content', 'content', 'frontend_hybrid'],
-					'token'       => env('MANAGER_API_TOKEN'),
+					'token'       => config('services.manager.token'),
 					'domain'      => $currentDomain,
 				]
 			]);
@@ -69,7 +76,7 @@ class Config
 			'orders.crm_secret'                                => $backendContent->crm_secret,
 			'orders.crm'                                       => $backendContent->crm_name,
 			// Костыльненько. Завязка только на AFeeds, надо бы и другие источники учесть на будущее.
-			"import_cars." . AFeeds::SLUG . ".base_import_url" => 'https://manager.cars.adsys.me/feeds/',
+			"import_cars." . AFeeds::SLUG . ".base_import_url" => rtrim((string) config('services.manager.url'), '/') . '/feeds/',
 			"import_cars." . AFeeds::SLUG . ".catalog"         => $backendContent->storage_file_path,
 			'import_cars.' . AFeeds::SLUG . '.parser'          => XMLParse::class,
 		];

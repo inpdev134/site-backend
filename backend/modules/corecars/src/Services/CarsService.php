@@ -12,7 +12,6 @@ use Advensys\Corecar\DTO\CarItem;
 use Advensys\Corecar\FilterResultDto;
 use Advensys\Corecar\Utils;
 use Exception;
-use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 /**
@@ -38,7 +37,6 @@ class CarsService
 		$carsBuilder = Car::applyFilter($filterHandler);
 		$offset      = $limit * $skip;
 		$carsBuilder->select(['*']);
-		$sql      = Utils::getSqlFromBuilder($carsBuilder);
 		$countAll = (clone $carsBuilder)->count();
 		$carsBuilder->limit($limit)
 		            ->offset($offset);
@@ -60,7 +58,6 @@ class CarsService
 		$query->from = $query->from . ' AS c';
 		$carsBuilder->setQuery($query);
 		
-		$sql    = Utils::getSqlFromBuilder($carsBuilder);
 		$result = $carsBuilder->get()->collect();
 		
 		return new FilterResultDto($this->fillCarItems($result, $detailed), $countAll, $skip, $limit);
@@ -129,7 +126,7 @@ SQL;
 	 */
 	public function relatedVersions(
 		string $field, array $values, string $currentId, ?CarTypeEnum $type = null, bool $detailed = false
-	) {
+	): array {
 		$result = Car::whereIn($field, $values)
 		             ->where('car_id', '!=', $currentId)
 		             ->orderBy('price');
@@ -161,8 +158,6 @@ SQL;
 	 */
 	public function relatedCarsForUsed(string $carID, int $skip = 0, int $limit = 8): array
 	{
-		$run                 = config('info.fresh_run');
-		$year                = config('info.fresh_year');
 		$offset              = $limit * $skip;
 		$queryBasePath       = base_path('/backend/modules/corecars/queries/RelatedUsed');
 		$relatedUsedSubQuery = file_get_contents("$queryBasePath/related_used.sql");
@@ -291,19 +286,6 @@ SQL;
 	}
 	
 	
-	private function getCarsCount(Builder|FilterEloquentBuilder $query, bool $isVirtual = false): int
-	{
-		$carsTable = ($isVirtual) ? Car::VIRTUAL_VIEW_NAME : Car::TABLE_NAME;
-		$_cars     = clone $query;
-		$count     = DB::table("$carsTable")
-		               ->selectRaw('count(*) as count')
-		               ->fromSub($_cars, 'res_count')
-		               ->pluck('count')
-		               ->first();
-		
-		return ($count) ?? 0;
-	}
-	
 	/**
 	 * @param bool $isUsed
 	 * @return Collection
@@ -315,7 +297,6 @@ SQL;
 	public function getAllBrands(FilterHandler $filterHandler, bool $virtual = false): array
 	{
 		$virtual = (int)$virtual;
-		//return Cache::rememberForever("getAllBrands$virtual", function () use ($virtual, $filterHandler): array {
 		$carsTable   = Car::TABLE_NAME;
 		$carsBuilder = Car::applyFilter($filterHandler);
 		$subQuery    = Utils::getSqlFromBuilder($carsBuilder);
@@ -332,7 +313,6 @@ SQL;
 		array_walk($result, [self::class, 'keyNameValueToSelect']);
 		
 		return $result;
-		//	});
 	}
 	
 	

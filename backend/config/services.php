@@ -28,6 +28,22 @@ return [
         'key' => env('RESEND_KEY'),
     ],
 
+    // Внешний сервис конфигурации сайтов: токен и общий секрет импорта/CRM.
+    // Значения должны задаваться в .env и ротироваться при утечке.
+    'manager' => [
+        'url' => env('MANAGER_API_URL', 'https://manager.cars.adsys.me'),
+        'token' => env('MANAGER_API_TOKEN', ''),
+    ],
+
+    'import' => [
+        'secret' => env('IMPORT_SECRET', ''),
+    ],
+
+    // SmartStorage CDN для изображений авто.
+    'smartstorage' => [
+        'cdn_url' => env('SMARTSTORAGE_CDN_URL', 'https://scdn.adsys.me'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

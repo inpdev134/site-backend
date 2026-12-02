@@ -118,7 +118,7 @@ class MonitoringSubscriber
 		
 		$httpClient = new Client();
 		
-		$httpClient->post("https://manager.cars.adsys.me/api/monitoring/$event", [
+		$httpClient->post(rtrim((string) config('services.manager.url'), '/') . "/api/monitoring/$event", [
 			'form_params' => [
 				'payload' => $payload,
 				'domain'  => config('info.domain'),

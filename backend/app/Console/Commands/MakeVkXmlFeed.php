@@ -41,9 +41,9 @@ class MakeVkXmlFeed extends Command
 	/**
 	 * Execute the console command.
 	 *
-	 * @return mixed
+	 * @return int
 	 */
-	public function handle()
+	public function handle(): int
 	{
 		ini_set('memory_limit', '1024M');
 		
@@ -77,8 +77,9 @@ class MakeVkXmlFeed extends Command
 						$uuid, 0x5
 					);
 					$crypt     = SmartStorageClient::query($domain, CommandsEnum::SIZE_NORMAL->value, $objectId)->url();
+					$cdnUrl    = rtrim((string) config('services.smartstorage.cdn_url', 'https://scdn.adsys.me'), '/');
 					
-					$images['image'][] = "https://scdn.adsys.me/$domain/$crypt.$extension";
+					$images['image'][] = "$cdnUrl/$domain/$crypt.$extension";
 				}
 			}
 			

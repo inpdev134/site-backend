@@ -24,21 +24,25 @@ class Profiling
 			return $next($request);
 		}
 
-		$response    = $next($request);
-		
-		if ($response->getStatusCode() !== Response::HTTP_OK ) {
-			return $next($request);
+		$response = $next($request);
+
+		if ($response->getStatusCode() !== Response::HTTP_OK) {
+			return $response;
 		}
-		
-	    $content     = $response->getContent();
+
+		$content = $response->getContent();
 		$jsonContent = json_decode($content, true);
-	    
-	    if (defined('LARAVEL_START')) {
-		    $jsonContent['profiling']['response_time'] = (float)sprintf('%01.4f', microtime(true) - LARAVEL_START);
-		    $jsonContent['profiling']['memory']        = $this->formatBytes(memory_get_peak_usage());
-	    }
-	    
-	    return $response->setContent(json_encode($jsonContent));
+
+		if (!is_array($jsonContent)) {
+			return $response;
+		}
+
+		if (defined('LARAVEL_START')) {
+			$jsonContent['profiling']['response_time'] = (float) sprintf('%01.4f', microtime(true) - LARAVEL_START);
+			$jsonContent['profiling']['memory'] = $this->formatBytes(memory_get_peak_usage());
+		}
+
+		return $response->setContent(json_encode($jsonContent));
     }
 	
 	private function formatBytes(int $bytes, int $precision = 2): string

@@ -25,8 +25,9 @@ class NewCars extends AbstractResource
 		try {
 			$this->getAutoInfo();
 		} catch (Exception|GuzzleException $e) {
+			// Событие уведомляет мониторинг, исключение сохраняет ненулевой код выхода команды.
 			ParseFeedEvent::dispatch('error', $e);
-			die();
+			throw $e;
 		}
 		return $this;
 	}

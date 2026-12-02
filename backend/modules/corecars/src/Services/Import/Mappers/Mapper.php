@@ -27,7 +27,7 @@ abstract class Mapper
 	}
 	
 	/**
-	 * @return mixed
+	 * @return array<int, string>
 	 */
 	public function getPath(): array
 	{

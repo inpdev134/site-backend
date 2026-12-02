@@ -15,7 +15,6 @@ use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use PDO;
-use SmartStorage\CommandsEnum;
 use SmartStorage\ImageSizesEnum;
 use SmartStorage\SmartStorageClient;
 use Throwable;
@@ -23,10 +22,11 @@ use SmartStorage\SmartStorageObjectIdTypeFlag as StorageFlag;
 
 final readonly class ImportService
 {
-	private array $watermarkDomains;
+	private WatermarkUrlBuilder $watermarkUrlBuilder;
 	
-	public function __construct() {
-		$this->watermarkDomains = config('watermark');
+	public function __construct()
+	{
+		$this->watermarkUrlBuilder = WatermarkUrlBuilder::fromConfig();
 	}
 	
 	/**
@@ -158,9 +158,8 @@ final readonly class ImportService
 			$extension = preg_replace('/.*\./', '', $uuidWithExt);
 			$uuid      = preg_replace("/\.\w+$/", '', $uuidWithExt);
 			$uuid      = rtrim($uuid, '.');
-//			dump($extension);
-//			dd($uuid);
 			
+
 			$type = match ($carData['type']) {
 				CarTypeEnum::REAL    => StorageFlag::CAR | StorageFlag::REAL,
 				CarTypeEnum::MOULAGE => StorageFlag::CAR | StorageFlag::MOULAGE,
@@ -170,15 +169,9 @@ final readonly class ImportService
 			$objectId = SmartStorageClient::getObjectId($uuid, $type);
 			
 			foreach (ImageSizesEnum::cases() as $size) {
-				$commandValue =  $size->command()->value;
-				
-				if (in_array($domain, $this->watermarkDomains)) {
-					$commandValue = $commandValue | CommandsEnum::WATERMARK->value;
-				}
-				
-				$crypt = SmartStorageClient::query($domain, $commandValue, $objectId)->url();
-				
-				$images[$key][$size->value] = "https://scdn.adsys.me/$domain/$crypt.$extension";
+				$images[$key][$size->value] = $this->watermarkUrlBuilder->build(
+					$domain, $size->command()->value, $objectId, $extension
+				);
 			}
 			
 			
@@ -212,9 +205,9 @@ final readonly class ImportService
 			);
 			
 			foreach (ImageSizesEnum::cases() as $size) {
-				$crypt = SmartStorageClient::query($domain, $size->command()->value, $objectId)->url();
-				
-				$images[$galleryImage->order][$size->value] = "https://scdn.adsys.me/$domain/$crypt.$extension";
+				$images[$galleryImage->order][$size->value] = $this->watermarkUrlBuilder->build(
+					$domain, $size->command()->value, $objectId, $extension
+				);
 			}
 		}
 		
@@ -242,16 +235,9 @@ final readonly class ImportService
 			$color['url']['for_banner'] = $this->forBannerColors($domain, $objectId);
 			
 			foreach (ImageSizesEnum::cases() as $size) {
-				
-				$commandValue =  $size->command()->value;
-				
-				if (in_array($domain, $this->watermarkDomains)) {
-					$commandValue = $commandValue | CommandsEnum::WATERMARK->value;
-				}
-				
-				$crypt = SmartStorageClient::query($domain, $commandValue, $objectId)->url();
-				
-				$color['url'][$size->value] = "https://scdn.adsys.me/$domain/$crypt.png";
+				$color['url'][$size->value] = $this->watermarkUrlBuilder->build(
+					$domain, $size->command()->value, $objectId, 'png'
+				);
 			}
 		}
 		
@@ -260,10 +246,7 @@ final readonly class ImportService
 	
 	private function forBannerColors(string $domain, int $objectId): string
 	{
-		$commandValue = ImageSizesEnum::FULL->command()->value;
-		$crypt        = SmartStorageClient::query($domain, $commandValue, $objectId)->url();
-		
-		return "https://scdn.adsys.me/$domain/$crypt.png";
+		return $this->watermarkUrlBuilder->build($domain, ImageSizesEnum::FULL->command()->value, $objectId, 'png');
 	}
 	
 	/**

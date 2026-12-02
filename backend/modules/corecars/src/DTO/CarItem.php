@@ -282,16 +282,19 @@ class CarItem extends AbstractDTO implements DTOInterface
 		return array_values($techDetails);
 	}
 	
+	/**
+	 * Значения из БД иногда приходят уже массивами, иногда — строкой JSON.
+	 */
 	private function prepareJsonValue(mixed $value): mixed
 	{
 		if (empty($value)) {
 			return null;
 		}
-		
-		if (!json_validate($value)) {
+
+		if (!is_string($value) || !json_validate($value)) {
 			return $value;
 		}
-		
+
 		$valueArray = json_decode($value, true);
 		if (is_array($valueArray)) {
 			return array_map(fn($item) => trim($item), $valueArray);
@@ -303,7 +306,8 @@ class CarItem extends AbstractDTO implements DTOInterface
 	private function getModificationName(Car $cars): string
 	{
 		if (empty($cars->transmission) || $cars->transmission === '0') {
-			$t = 0;
+			// В фиде «0» означает «не указано», но в enum такого значения нет.
+			throw new Exception('Неизвестная коробка передач у авто ' . $cars->car_id);
 		}
 		$transmission = TransmissionEnum::from($cars->transmission)->value;
 		$engine_type  = EngineTypeEnum::from($cars->engine_type)->label();

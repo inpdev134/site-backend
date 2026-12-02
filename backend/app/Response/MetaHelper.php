@@ -10,11 +10,11 @@ use Illuminate\Support\Facades\Request;
 class MetaHelper
 {
 	/**
-	 * @var Collection<\App\Response\Meta>
+	 * @var Collection<int, Meta>
 	 */
 	private readonly Collection $metaCollections;
 	/**
-	 * @var \App\Response\Meta|null
+	 * @var Meta|null
 	 */
 	private readonly ?Meta $meta;
 	
@@ -121,7 +121,7 @@ class MetaHelper
 		return $this->getMetaFromUrl($url);
 	}
 	
-	private function getMetaFromUrl(string $url)
+	private function getMetaFromUrl(string $url): ?Meta
 	{
 		$url = trim($url);
 		

@@ -26,10 +26,10 @@ class ReviewsService
 		DB::beginTransaction();
 		
 		try {
-			$url = 'https://manager.cars.adsys.me/api/get-reviews';
+			$url = rtrim((string) config('services.manager.url'), '/') . '/api/get-reviews';
 			$res = $httpClient->post($url, [
 				'form_params' => [
-					'token'  => env('MANAGER_API_TOKEN'),
+					'token'  => config('services.manager.token'),
 					'domain' => config('info.domain'),
 					'limit'  => 'no-limit',
 				]
